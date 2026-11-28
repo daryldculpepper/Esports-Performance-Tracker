@@ -14,7 +14,10 @@ using Optical Character Recognition (OCR).
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
-from PIL import Image, ImageTk
+import os
+import pytesseract
+
+from PIL import Image, ImageTk, ImageEnhance, ImageFilter
 
 
 # ---------------------------------------------------------
@@ -24,6 +27,23 @@ from PIL import Image, ImageTk
 # These are the statistics that users can select regions for.
 # Each selected region will eventually be processed separately
 # by our OCR system.
+
+# Tell Python where the Tesseract OCR program is installed.
+# This is the Windows installation path verified on this computer.
+TESSERACT_PATH = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+
+if os.path.isfile(TESSERACT_PATH):
+    pytesseract.pytesseract.tesseract_cmd = TESSERACT_PATH
+
+
+AVAILABLE_FIELDS = [
+    "Eliminations",
+    "Deaths",
+    "Assists",
+    "Hero",
+    "Match Result",
+    "Match Duration"
+]
 
 AVAILABLE_FIELDS = [
     "Eliminations",
