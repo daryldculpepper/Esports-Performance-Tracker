@@ -124,6 +124,67 @@ py -m pip install -r requirements.txt
 ### Step 2: Launch the application
 
 Run:
+<<<<<<< HEAD
+=======
+
+```bash
+py src/project.py
+```
+
+The Esports Performance Tracker graphical interface should open.
+
+### Optional: OCR component
+
+The separate screenshot importer also requires the Tesseract OCR engine to be installed on the computer.
+
+After installing the Python dependencies and Tesseract, the component can be launched separately from the project directory using:
+
+```bash
+py -c "import tkinter as tk; from src.screenshot_importer import ScreenshotImporter; root=tk.Tk(); root.withdraw(); app=ScreenshotImporter(root); app.protocol('WM_DELETE_WINDOW', root.destroy); root.mainloop()"
+```
+
+## Data Storage and Calculations
+
+Match information is stored locally in a CSV file.
+
+The application loads previously saved matches when it starts, allowing performance statistics and charts to update based on recorded match history.
+
+The main calculations include:
+
+- **Win Rate:** Wins divided by total matches, multiplied by 100.
+- **KDA:** Kills plus assists divided by deaths.
+- **Hero Performance:** Compares recorded results across different heroes.
+
+Hero performance recommendations use a minimum of three games when enough match data is available, helping prevent a single match from determining a player's performance comparison.
+
+The application also includes an example-season feature for previewing statistics and charts using fictional match data. A clear-season option allows the saved match history to be reset after confirmation.
+
+## Design Considerations
+
+The original project proposal described a text-based menu. After receiving feedback that a graphical user interface was critical, the project was developed into a Tkinter desktop application.
+
+The application uses graphical forms, buttons, tables, and dialogs instead of requiring players to enter match information through the VS Code terminal.
+
+CSV storage was selected because it provides a simple way to save and reload match history. Matplotlib was integrated into the Charts section so that players can view performance information without leaving the application.
+
+The project focuses on making performance tracking accessible and useful for competitive players who want to make more informed decisions about their gameplay.
+
+## Future Improvements
+
+Potential future improvements include:
+
+- Integrating screenshot OCR directly into the main match-recording form.
+- Tracking competitive rank and player role.
+- Comparing performance across different seasons.
+- Adding more detailed performance trends.
+- Supporting automatic match-data imports.
+
+## Author
+
+**Daryl Culpepper**
+
+Esports Performance Tracker was developed as a final project for Programming for Digital Arts.
+>>>>>>> 08fd2962959d9d1eb697771a71bdb5ee0c2be93b
 
 ```bash
 py src/project.py
