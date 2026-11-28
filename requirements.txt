@@ -1,0 +1,4 @@
+matplotlib
+pillow
+pytesseract
+opencv-python
