@@ -2,52 +2,183 @@
 
 **Author:** Daryl Culpepper
 
-**Video demonstration:** Paste the YouTube link here after the demo is uploaded.
+**Video Demonstration:** Add your YouTube or video submission link here after recording.
 
-**GitHub repository:** https://github.com/daryldculpepper/Esports-Performance-Tracker
+**GitHub Repository:** [Esports Performance Tracker](https://github.com/daryldculpepper/Esports-Performance-Tracker)
 
-Esports Performance Tracker is a Python desktop app for competitive players who want a record of how they are actually playing. Instead of remembering a night of matches and guessing whether they improved, a player can log each game, then look at win rate, KDA, hero performance, and charts that update from that history.
+## Project Overview
 
-The idea started with Overwatch, but the form accepts other games too. A player enters the date, game, mode, map, hero, result, kills, deaths, assists, and an optional note. Those matches stay on the computer, so closing the window does not erase the season. The next time the app opens, the dashboard, statistics, and charts are built from the saved file.
+Esports Performance Tracker is a Python desktop application designed for competitive esports players who want to track, analyze, and improve their in-game performance.
 
-## What you can do in the app
+Instead of relying on memory to evaluate performance, players can record individual matches and review their results through statistics, match history, and visual charts.
 
-The window has five sections. Dashboard shows matches played, wins, losses, win rate, the current streak, KDA, the latest matches, and a short note about which hero is strongest and which hero needs practice. Record Match is the form that adds a game. Match History lists every saved match and can filter by game, hero, or result, and it can delete a match that was entered by mistake. Statistics breaks the same numbers down by hero and by map. Charts draws a win/loss ring, hero win-rate bars, and a running win rate over time. The chart on screen can be saved as a PNG image.
+The project was originally designed around Overwatch 2 but supports recording matches from other games as well.
 
-Win rate is wins divided by matches. KDA is (kills + assists) / deaths. Heroes are only called "strongest" or "needs practice" after 3 games, so one lucky match does not decide the comparison. If nobody has 3 games yet, the app uses whatever has been recorded.
+The application saves match information locally so that players can close the program and return later without losing their recorded match history.
 
-Load Example Season replaces the saved file with a fictional Overwatch 2 season. That is there so the statistics and charts can be previewed before a real season is logged. Clear Season removes every saved match. Both actions ask for confirmation first.
+## Features
 
-## Files in this repository
+The main application contains five sections:
 
-`src/project.py` is the program. It has the required `main` function, the `EsportsTracker` window class, and separate functions for saving, validation, and statistics. `requirements.txt` lists matplotlib, which draws the charts. Tkinter comes with Python, so it is not listed there. `proposal.md` is the original project proposal. This README explains the finished program.
+### 1. Dashboard
+- Displays total matches played.
+- Tracks wins and losses.
+- Calculates overall win rate.
+- Displays current win or loss streak.
+- Calculates KDA.
+- Shows recent matches.
+- Provides hero performance comparisons.
 
-The app creates `data/matches.csv` the first time a match is saved. That folder is local match history, so it is not part of the git repository. The path is based on the project folder, not on whichever folder the terminal happens to start in.
+### 2. Record Match
+Players can enter match information through a graphical form, including:
+- Date
+- Game
+- Game mode
+- Map
+- Hero
+- Match result
+- Kills
+- Deaths
+- Assists
+- Optional notes
 
-## Design considerations
+The application validates match information before saving it.
 
-The proposal first described a text menu. After the proposal was approved, the feedback was that a user interface is critical and that match information should not be typed into the VS Code terminal. The finished program uses Tkinter for the window, buttons, form, tables, and dialogs. The terminal is only used to install matplotlib and to start the program. There is no `input()` call anywhere in the code.
+### 3. Match History
+- Displays previously recorded matches.
+- Allows filtering by game, hero, and result.
+- Supports deleting incorrectly entered matches.
 
-Matches are stored in a CSV file because the proposal committed to saving and loading match history between sessions, and CSV is simple to open later in a spreadsheet. Charts use matplotlib, but they are embedded in the Charts page instead of popping up in a separate window, so the tracker feels like one tool. The hero comparison is the part meant to be useful after the course: the numbers point at a hero who is winning and a hero who is costing games.
+### 4. Statistics
+- Calculates overall performance statistics.
+- Breaks down performance by hero.
+- Compares performance across maps.
+- Helps players identify strengths and areas for improvement.
 
-## How to run it
+### 5. Charts
+Uses Matplotlib to display visual performance data, including:
+- Win/loss distribution.
+- Hero win-rate comparisons.
+- Win-rate trends over time.
+- Ability to save charts as PNG images.
 
-Open this folder in Visual Studio Code. In the terminal, install the chart library once:
+## Additional Development: Screenshot OCR Importer
 
+An additional screenshot-importing component was developed as an experimental feature.
+
+It uses Optical Character Recognition (OCR) to attempt to extract match statistics from Overwatch 2 screenshots.
+
+The component includes:
+- Screenshot uploading.
+- Manually selecting regions of an image.
+- OCR text recognition using Tesseract.
+- Image processing with Pillow and OpenCV.
+- An editable review window for checking extracted values.
+
+**Important:** The screenshot importer is currently a separate component and is not integrated into the main Esports Performance Tracker workflow. Its extracted values are not automatically saved to the main match history.
+
+## Technologies Used
+
+- **Python:** Main programming language.
+- **Tkinter:** Desktop graphical user interface.
+- **CSV:** Local match-history storage.
+- **Matplotlib:** Performance charts and visualizations.
+- **Pillow:** Image loading and processing for the OCR component.
+- **OpenCV:** Image processing for OCR.
+- **pytesseract:** Python interface for Tesseract OCR.
+- **Tesseract OCR:** External text-recognition engine.
+
+## Project Structure
+
+```text
+Esports-Performance-Tracker/
+│
+├── src/
+│   ├── project.py
+│   └── screenshot_importer.py
+│
+├── requirements.txt
+├── README.md
+├── proposal.md
+└── .gitignore
 ```
-py -3 -m pip install -r requirements.txt
+
+The application automatically creates a `data` folder and a `matches.csv` file when match information is saved.
+
+## Installation
+
+### Requirements
+
+- Python 3 installed.
+- Visual Studio Code or another Python-compatible editor.
+- Internet access for installing Python dependencies.
+
+### Step 1: Install dependencies
+
+Open a terminal in the project directory and run:
+
+```bash
+py -m pip install -r requirements.txt
 ```
 
-Then start the app:
+### Step 2: Launch the application
 
+Run:
+
+```bash
+py src/project.py
 ```
-py -3 src/project.py
+
+The Esports Performance Tracker graphical interface should open.
+
+### Optional: OCR component
+
+The separate screenshot importer also requires the Tesseract OCR engine to be installed on the computer.
+
+After installing the Python dependencies and Tesseract, the component can be launched separately from the project directory using:
+
+```bash
+py -c "import tkinter as tk; from src.screenshot_importer import ScreenshotImporter; root=tk.Tk(); root.withdraw(); app=ScreenshotImporter(root); app.protocol('WM_DELETE_WINDOW', root.destroy); root.mainloop()"
 ```
 
-You can also open `src/project.py` and press Run, as long as VS Code is using this computer's Python 3 interpreter. On this machine the `python` command is only the Microsoft Store alias, so `py -3` is the command that actually starts Python. After the window opens, do not type match data into the terminal. Use the form.
+## Data Storage and Calculations
 
-To confirm saving works, record a match, close the window, and run the program again. The match should still be on the dashboard.
+Match information is stored locally in a CSV file.
 
-## Future improvements
+The application loads previously saved matches when it starts, allowing performance statistics and charts to update based on recorded match history.
 
-Later versions could track rank or role, compare one month with another, and import a match export from a game instead of typing every row. A season selector would also help once more than one competitive season is saved in the same file.
+The main calculations include:
+
+- **Win Rate:** Wins divided by total matches, multiplied by 100.
+- **KDA:** Kills plus assists divided by deaths.
+- **Hero Performance:** Compares recorded results across different heroes.
+
+Hero performance recommendations use a minimum of three games when enough match data is available, helping prevent a single match from determining a player's performance comparison.
+
+The application also includes an example-season feature for previewing statistics and charts using fictional match data. A clear-season option allows the saved match history to be reset after confirmation.
+
+## Design Considerations
+
+The original project proposal described a text-based menu. After receiving feedback that a graphical user interface was critical, the project was developed into a Tkinter desktop application.
+
+The application uses graphical forms, buttons, tables, and dialogs instead of requiring players to enter match information through the VS Code terminal.
+
+CSV storage was selected because it provides a simple way to save and reload match history. Matplotlib was integrated into the Charts section so that players can view performance information without leaving the application.
+
+The project focuses on making performance tracking accessible and useful for competitive players who want to make more informed decisions about their gameplay.
+
+## Future Improvements
+
+Potential future improvements include:
+
+- Integrating screenshot OCR directly into the main match-recording form.
+- Tracking competitive rank and player role.
+- Comparing performance across different seasons.
+- Adding more detailed performance trends.
+- Supporting automatic match-data imports.
+
+## Author
+
+**Daryl Culpepper**
+
+Esports Performance Tracker was developed as a final project for Programming for Digital Arts.
