@@ -662,27 +662,157 @@ class ScreenshotImporter(tk.Toplevel):
                     (field, recognized_text)
                 )
 
-            # Build a readable report for the first OCR test.
-            result_text = ""
-
-            for field, recognized_text in extracted_results:
-
-                # Clearly identify regions where OCR found no text.
-                if not recognized_text:
-                    recognized_text = "No text recognized"
-
-                result_text += (
-                    f"{field}: {recognized_text}\n"
-                )
-
-            # Display the extracted results.
-            messagebox.showinfo(
-                "OCR Recognition Results",
-                result_text
-            )
+                        # Open an editable review window so the user can
+            # verify and correct the recognized statistics.
+            self.open_review_window(extracted_results)
 
         except Exception as error:
             messagebox.showerror(
                 "OCR Processing Error",
                 f"Something went wrong during OCR:\n{error}"
             )
+                # -----------------------------------------------------
+    # OCR REVIEW AND EDIT WINDOW
+    # -----------------------------------------------------
+
+    def open_review_window(self, extracted_results):
+        """
+        Opens a separate window where users can review and
+        correct statistics recognized by the OCR system.
+
+        The editable fields allow users to fix OCR mistakes
+        before eventually importing the statistics.
+        """
+
+        # Create a secondary window for reviewing OCR results.
+        self.review_window = tk.Toplevel(self)
+        self.review_window.title("Review Imported Statistics")
+        self.review_window.geometry("500x650")
+        self.review_window.minsize(400, 500)
+
+        # Keep track of the editable values.
+        self.review_entries = {}
+
+        # Main heading.
+        ttk.Label(
+            self.review_window,
+            text="Review Imported Match Statistics",
+            font=("Arial", 16, "bold")
+        ).pack(pady=15)
+
+        # Explain why the user should review the extracted values.
+        ttk.Label(
+            self.review_window,
+            text=(
+                "Check each recognized value and correct any "
+                "mistakes before importing."
+            ),
+            wraplength=420,
+            justify="center"
+        ).pack(pady=5)
+
+        # Create a container for the editable statistic fields.
+        fields_frame = ttk.Frame(self.review_window)
+        fields_frame.pack(
+            fill="both",
+            expand=True,
+            padx=25,
+            pady=15
+        )
+
+        # Create one editable input for every recognized statistic.
+        for field, recognized_text in extracted_results:
+
+            # Replace empty OCR results with a blank field.
+            if not recognized_text:
+                recognized_text = ""
+
+            # Create a label for the statistic.
+            ttk.Label(
+                fields_frame,
+                text=field,
+                font=("Arial", 10, "bold")
+            ).pack(
+                anchor="w",
+                pady=(8, 2)
+            )
+
+            # Create an editable input containing the OCR result.
+            entry = ttk.Entry(
+                fields_frame,
+                font=("Arial", 11)
+            )
+            entry.pack(
+                fill="x",
+                pady=(0, 5)
+            )
+
+            # Insert the recognized text so users can edit it.
+            entry.insert(0, recognized_text)
+
+            # Store the entry using its statistic name.
+            self.review_entries[field] = entry
+
+        # -------------------------------------------------
+        # REVIEW WINDOW BUTTONS
+        # -------------------------------------------------
+
+        button_frame = ttk.Frame(self.review_window)
+        button_frame.pack(pady=15)
+
+        # Allow the user to close the review without importing.
+        ttk.Button(
+            button_frame,
+            text="Cancel",
+            command=self.review_window.destroy
+        ).pack(side="left", padx=5)
+
+        # Collect the edited values for the next import stage.
+        ttk.Button(
+            button_frame,
+            text="Confirm Values",
+            command=self.confirm_review_values
+        ).pack(side="left", padx=5)
+
+    # -----------------------------------------------------
+    # CONFIRM REVIEWED OCR VALUES
+    # -----------------------------------------------------
+
+    def confirm_review_values(self):
+        """
+        Collects the values after the user has reviewed them.
+
+        For now, the confirmed values are displayed for testing.
+        The next development stage will connect these values
+        to the main Esports Performance Tracker.
+        """
+
+        confirmed_values = {}
+
+        # Read the current contents of every editable field.
+        for field, entry in self.review_entries.items():
+            confirmed_values[field] = entry.get().strip()
+
+        # Make sure the user has entered something.
+        if not any(confirmed_values.values()):
+            messagebox.showwarning(
+                "Missing Statistics",
+                "Please enter at least one statistic before confirming.",
+                parent=self.review_window
+            )
+            return
+
+        # Display the reviewed values for our current test.
+        result_message = ""
+
+        for field, value in confirmed_values.items():
+            result_message += f"{field}: {value or 'Not provided'}\n"
+
+        messagebox.showinfo(
+            "Confirmed Statistics",
+            result_message,
+            parent=self.review_window
+        )
+
+        # Close the review window after confirmation.
+        self.review_window.destroy()
