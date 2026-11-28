@@ -242,8 +242,13 @@ class ScreenshotImporter(tk.Toplevel):
             text="Clear All Boxes",
             command=self.clear_regions
         ).pack(side="left", padx=5)
-
         ttk.Button(
+         button_frame,
+        text="Recognize Selected Regions",
+        command=self.recognize_regions
+        ).pack(side="left", padx=5)
+        ttk.Button(
+        
             button_frame,
             text="Close Importer",
             command=self.destroy
@@ -549,3 +554,135 @@ class ScreenshotImporter(tk.Toplevel):
         # Redraw the screenshot to remove old selection boxes.
         if self.original_image is not None:
             self.display_screenshot()
+    # -----------------------------------------------------
+    # OPTICAL CHARACTER RECOGNITION (OCR)
+    # -----------------------------------------------------
+
+    def recognize_regions(self):
+        """
+        Reads text from each manually selected screenshot region.
+
+        Each region is cropped from the original screenshot so
+        OCR receives the highest available image quality.
+
+        The extracted text is displayed for the user to review.
+        """
+
+        # Make sure a screenshot has been uploaded.
+        if self.original_image is None:
+            messagebox.showwarning(
+                "No Screenshot",
+                "Please upload an Overwatch 2 screenshot first."
+            )
+            return
+
+        # OCR cannot run without at least one selected region.
+        if not self.selected_regions:
+            messagebox.showwarning(
+                "No Selected Regions",
+                "Please draw at least one box around a statistic."
+            )
+            return
+
+        # Verify that the Tesseract application is accessible.
+        if not os.path.isfile(TESSERACT_PATH):
+            messagebox.showerror(
+                "OCR Installation Error",
+                "Tesseract could not be found at:\n"
+                f"{TESSERACT_PATH}"
+            )
+            return
+
+        extracted_results = []
+
+        try:
+            # Process every region individually so each statistic
+            # can be identified and reviewed separately.
+            for region in self.selected_regions:
+
+                field = region["field"]
+                coordinates = region["coordinates"]
+
+                # Crop the selected area from the original image.
+                cropped_image = self.original_image.crop(
+                    coordinates
+                )
+
+                # Enlarge the crop to help OCR recognize small text.
+                enlarged_image = cropped_image.resize(
+                    (
+                        cropped_image.width * 3,
+                        cropped_image.height * 3
+                    ),
+                    Image.Resampling.LANCZOS
+                )
+
+                # Convert the image to grayscale.
+                processed_image = enlarged_image.convert("L")
+
+                # Increase contrast to make text easier to recognize.
+                processed_image = ImageEnhance.Contrast(
+                    processed_image
+                ).enhance(2.0)
+
+                # Sharpen the image to improve text clarity.
+                processed_image = processed_image.filter(
+                    ImageFilter.SHARPEN
+                )
+
+                # Use numeric recognition for match statistics.
+                if field in [
+                    "Eliminations",
+                    "Deaths",
+                    "Assists"
+                ]:
+                    ocr_config = (
+                        "--oem 3 --psm 7 "
+                        "-c tessedit_char_whitelist=0123456789"
+                    )
+
+                elif field == "Match Duration":
+                    ocr_config = (
+                        "--oem 3 --psm 7 "
+                        "-c tessedit_char_whitelist=0123456789:."
+                    )
+
+                else:
+                    # Hero and Match Result require normal text recognition.
+                    ocr_config = "--oem 3 --psm 7"
+
+                # Ask Tesseract to recognize the text in the crop.
+                recognized_text = pytesseract.image_to_string(
+                    processed_image,
+                    config=ocr_config
+                ).strip()
+
+                # Store the field name alongside its extracted text.
+                extracted_results.append(
+                    (field, recognized_text)
+                )
+
+            # Build a readable report for the first OCR test.
+            result_text = ""
+
+            for field, recognized_text in extracted_results:
+
+                # Clearly identify regions where OCR found no text.
+                if not recognized_text:
+                    recognized_text = "No text recognized"
+
+                result_text += (
+                    f"{field}: {recognized_text}\n"
+                )
+
+            # Display the extracted results.
+            messagebox.showinfo(
+                "OCR Recognition Results",
+                result_text
+            )
+
+        except Exception as error:
+            messagebox.showerror(
+                "OCR Processing Error",
+                f"Something went wrong during OCR:\n{error}"
+            )
